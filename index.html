@@ -454,6 +454,9 @@ const PLACES = [
 // To reorder, rename the files. To add one, use the next number. No code changes needed.
 const HERO_MAX = 30;
 
+// Prices: false hides every price on the site. Set back to true to show them again.
+const SHOW_PRICES = false;
+
 // Photos live in images/residences/<id>/1.jpg, 2.jpg ... (1.jpg is the cover).
 // rent / sale: monthly rent and sale price in baht, or null if not offered.
 const RESIDENCES = [
@@ -522,7 +525,7 @@ function renderGrid(){
       <div class="img"><img src="images/residences/${r.id}/thumbs/1.jpg" alt="${r.title}" loading="lazy"></div>
       <div class="meta">
         <div><h3>${r.title}</h3><div class="sub">${r.beds} bed · ${r.baths} bath · ${r.size} m²</div></div>
-        <div class="price">${baht(r[filter.mode])}${filter.mode === "rent" ? "<small>per month</small>" : ""}</div>
+        ${SHOW_PRICES ? `<div class="price">${baht(r[filter.mode])}${filter.mode === "rent" ? "<small>per month</small>" : ""}</div>` : ""}
       </div>
     </button>`).join("")
     : `<p class="empty">${filter.mode === "sale" ? "No homes are listed for sale at the moment." : "No homes match this filter right now."} <a href="#contact">Contact us</a> and we'll let you know what's available.</p>`;
@@ -554,7 +557,8 @@ function openRes(id){
   $("#mTitle").textContent = res.title;
   $("#mView").textContent = res.view;
   $("#mFacts").innerHTML = `<div>Bedrooms<b>${res.beds}</b></div><div>Bathrooms<b>${res.baths}</b></div><div>Size<b>${res.size} m²</b></div>`;
-  $("#mPrice").innerHTML = [res.rent && `${baht(res.rent)} <span>per month</span>`, res.sale && `${baht(res.sale)} <span>for sale</span>`].filter(Boolean).join("<br>");
+  $("#mPrice").style.display = SHOW_PRICES ? "" : "none";
+  $("#mPrice").innerHTML = !SHOW_PRICES ? "" : [res.rent && `${baht(res.rent)} <span>per month</span>`, res.sale && `${baht(res.sale)} <span>for sale</span>`].filter(Boolean).join("<br>");
   $("#mDesc").textContent = res.desc;
   $("#thumbs").innerHTML = Array.from({length: res.photos}, (_,k) => `<button aria-label="Photo ${k+1}"><img src="${photo(res, k+1, true)}" alt="" loading="lazy"></button>`).join("");
   $$("#thumbs button").forEach((b,k) => b.onclick = () => showPhoto(k));
@@ -578,7 +582,7 @@ document.addEventListener("keydown", e => {
 function enquiryText(){
   const f = new FormData($("#enquiry"));
   return [
-    `Home: ${res.title}, ${res.view} (${res.beds} bed, ${res.size} m², ` + (buying ? `${baht(res.sale)} for sale)` : `${baht(res.rent)}/month)`),
+    `Home: ${res.title}, ${res.view} (${res.beds} bed, ${res.size} m²` + (!SHOW_PRICES ? (buying ? ", for sale)" : ")") : buying ? `, ${baht(res.sale)} for sale)` : `, ${baht(res.rent)}/month)`),
     `Name: ${f.get("name")}`,
     `Contact: ${f.get("contact")}`,
     ...(buying ? [] : [`Move-in date: ${f.get("date") || "flexible"}`, `Length of stay: ${f.get("stay")}`]),
