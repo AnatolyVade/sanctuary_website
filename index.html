@@ -508,7 +508,7 @@ function startSlides(list){
 }
 // Find how many numbered photos exist (stops at the first missing number)
 Promise.all(Array.from({length: HERO_MAX}, (_,i) =>
-  fetch(`images/hero/${i+1}.jpg`, {method:"HEAD"}).then(r => r.ok).catch(() => false)
+  fetch(`images/hero/${i+1}.jpg`, {method:"HEAD", cache:"no-cache"}).then(r => r.ok).catch(() => false)
 )).then(ok => {
   const n = ok.indexOf(false) === -1 ? HERO_MAX : ok.indexOf(false);
   startSlides(Array.from({length: n}, (_,i) => `images/hero/${i+1}.jpg`));
